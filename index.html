@@ -26,13 +26,14 @@
       radial-gradient(circle at 90% 0%, #3b1010 0%, transparent 45%),
       linear-gradient(180deg, #0b1220 0%, #070a10 100%);
     background-attachment: fixed;
-    display: flex;
-    justify-content: center;
   }
 
-  .wrap { width: 100%; max-width: 560px; }
-
-  header { text-align: center; margin-bottom: 18px; }
+  /* ---------- Page header ---------- */
+  .page-header {
+    text-align: center;
+    margin: 0 auto 18px;
+    max-width: 1000px;
+  }
 
   h1 {
     margin: 0 0 6px;
@@ -44,6 +45,35 @@
     margin: 0;
     font-size: 14px;
     color: #9fb8a8;
+  }
+
+  /* ---------- Two-column layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(300px, 400px);
+    gap: 20px;
+    align-items: start;
+    justify-content: center;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .game-col { min-width: 0; }
+
+  .rules-col {
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  }
+
+  .rules-col::-webkit-scrollbar { width: 8px; }
+  .rules-col::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
   }
 
   .card {
@@ -262,6 +292,133 @@
     color: var(--gold);
   }
 
+  /* ---------- Rules panel ---------- */
+  .rules-col .card { margin-bottom: 0; }
+
+  .rules-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    margin-bottom: 12px;
+    color: #e9f5ec;
+  }
+
+  .rules-close {
+    display: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: #d7e7dd;
+    font-size: 15px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rules-close:hover { background: rgba(255, 255, 255, 0.08); }
+
+  .rules-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .rules-table th {
+    background: rgba(46, 168, 106, 0.18);
+    color: #b8e6cc;
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 7px 8px;
+  }
+
+  .rules-table th:first-child { border-radius: 4px 0 0 4px; }
+  .rules-table th:last-child  { border-radius: 0 4px 4px 0; }
+
+  .rules-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    vertical-align: top;
+    line-height: 1.4;
+    color: #c8dcd0;
+  }
+
+  .rules-table tr:nth-child(even) td { background: rgba(255, 255, 255, 0.02); }
+
+  .rules-table td.num {
+    font-weight: 800;
+    font-size: 13px;
+    text-align: center;
+    color: var(--gold);
+    width: 28px;
+  }
+
+  .rules-table td.name {
+    font-weight: 700;
+    width: 100px;
+    color: #e9f5ec;
+  }
+
+  .rules-table tr.death-row td { background: rgba(229, 57, 53, 0.12); }
+
+  .rules-table tr.death-row td.num,
+  .rules-table tr.death-row td.name { color: #ff8a80; }
+
+  .rules-note {
+    margin-top: 12px;
+    padding: 11px 13px;
+    background: rgba(46, 168, 106, 0.08);
+    border-left: 3px solid var(--green);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #b8d4c4;
+  }
+
+  .rules-note strong { color: #e9f5ec; }
+  .rules-note ul { margin: 6px 0 0; padding-left: 17px; }
+  .rules-note li { margin-bottom: 3px; }
+
+  /* ---------- Mobile rules drawer ---------- */
+  .rules-fab {
+    display: none;
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 45;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    background: linear-gradient(90deg, #1b7f4b, #2ea86a);
+    box-shadow: 0 8px 24px rgba(46, 168, 106, 0.45);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rules-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 38;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  .rules-backdrop.show { opacity: 1; }
+
   /* ---------- Overlay ---------- */
   .overlay {
     position: fixed;
@@ -305,44 +462,143 @@
     line-height: 1.5;
     margin: 0 0 22px;
   }
+
+  /* ---------- Responsive: drawer mode ---------- */
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      max-width: 560px;
+    }
+
+    .rules-col {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(92vw, 420px);
+      max-height: none;
+      z-index: 40;
+      padding: 18px;
+      background: rgba(8, 12, 18, 0.97);
+      backdrop-filter: blur(12px);
+      border-left: 1px solid var(--border);
+      transform: translateX(105%);
+      transition: transform 0.3s ease;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .rules-col.open { transform: translateX(0); }
+
+    .rules-col .card {
+      background: transparent;
+      border: none;
+      padding: 0;
+      backdrop-filter: none;
+    }
+
+    .rules-close { display: flex; }
+
+    .rules-fab { display: flex; }
+
+    .rules-backdrop { display: block; }
+  }
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <header>
-    <h1>🎄 Christmas Gift Swap 🎁</h1>
-    <p class="sub">Roll the die. Do what it says. Try not to hit 12.</p>
-  </header>
+<header class="page-header">
+  <h1>🎄 Christmas Gift Swap 🎁</h1>
+  <p class="sub">Roll the die. Do what it says. Try not to hit 12.</p>
+</header>
 
-  <section class="card dice-card">
-    <div id="die" class="die">?</div>
-    <button id="rollBtn" class="roll-btn">ROLL THE DIE</button>
-    <p class="hint">1 in 12 chance of 💀 — how brave are you?</p>
-  </section>
+<div class="layout">
 
-  <section id="resultCard" class="card result-card">
-    <div id="resultTitle" class="result-title">Ready to play?</div>
-    <p id="resultText" class="result-text">Press the button to roll.</p>
-  </section>
+  <!-- ================= GAME ================= -->
+  <main class="game-col">
 
-  <section class="card">
-    <div class="row-head">
-      <span>💀 Death Rolls</span>
-      <span id="deathCount">0 / 6</span>
+    <section class="card dice-card">
+      <div id="die" class="die">?</div>
+      <button id="rollBtn" class="roll-btn">ROLL THE DIE</button>
+      <p class="hint">1 in 12 chance of 💀 — how brave are you?</p>
+    </section>
+
+    <section id="resultCard" class="card result-card">
+      <div id="resultTitle" class="result-title">Ready to play?</div>
+      <p id="resultText" class="result-text">Press the button to roll.</p>
+    </section>
+
+    <section class="card">
+      <div class="row-head">
+        <span>💀 Death Rolls</span>
+        <span id="deathCount">0 / 6</span>
+      </div>
+      <div id="deathBoxes" class="death-boxes"></div>
+      <div class="death-controls">
+        <label>Death boxes: <input id="maxDeaths" type="number" min="1" max="12" value="6"></label>
+        <button id="resetBtn" class="ghost-btn">New Game</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-head"><span>📜 History</span></div>
+      <ul id="history"></ul>
+    </section>
+
+  </main>
+
+  <!-- ================= RULES SIDE PANEL ================= -->
+  <aside id="rulesCol" class="rules-col" aria-label="Game rules">
+    <div class="card">
+      <div class="rules-head">
+        <span>📋 Full Rules</span>
+        <button id="rulesClose" class="rules-close" aria-label="Close rules">✕</button>
+      </div>
+
+      <table class="rules-table">
+        <thead>
+          <tr><th>#</th><th>Action</th><th>Rule</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="name">Pass Left</td><td>Everyone passes their gift one person to the left.</td></tr>
+          <tr><td class="num">2</td><td class="name">Pass Right</td><td>Everyone passes their gift one person to the right.</td></tr>
+          <tr><td class="num">3</td><td class="name">Free Steal</td><td>Swap your gift with any player of your choice.</td></tr>
+          <tr><td class="num">4</td><td class="name">Festive Twin</td><td>Swap with someone wearing red, green, or a holiday shirt.</td></tr>
+          <tr><td class="num">5</td><td class="name">North to South</td><td>Swap with the person sitting directly across from you.</td></tr>
+          <tr><td class="num">6</td><td class="name">Santa's Helper</td><td>Choose two other players to swap gifts with each other.</td></tr>
+          <tr><td class="num">7</td><td class="name">Naughty List</td><td>Take your current gift and keep it — it's yours! You are out of the game. People can still swap with you, but you no longer pass gifts left or right.</td></tr>
+          <tr><td class="num">8</td><td class="name">Nice List</td><td>If you like your current gift, keep it. No one can swap with you — the gift is yours if you so choose.</td></tr>
+          <tr><td class="num">9</td><td class="name">Safe &amp; Sound</td><td>You may open your gift to peek at what's inside — but it is not yours yet. Keep it wrapped and in play; it can still be swapped or passed this turn.</td></tr>
+          <tr><td class="num">10</td><td class="name">Reindeer Games</td><td>Choose one player to open their gift and show everyone what's inside — but it is not theirs yet. The gift stays wrapped and in play; it can still be swapped or passed.</td></tr>
+          <tr><td class="num">11</td><td class="name">Grinch's Chaos</td><td>Everyone stands up. Active players must move to a different seat — you cannot stay in your current seat. Naughty List and Nice List players stay seated and keep their gifts. Active players take the gift at their new seat, but may not take a gift from a Naughty or Nice List player's seat.</td></tr>
+          <tr class="death-row"><td class="num">12</td><td class="name">💀 Death Roll</td><td>Mark 1 Death Box. No gift swap happens on this turn. When the final box is marked, the game is over.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="rules-note">
+        <strong>Player Statuses</strong>
+        <ul>
+          <li><strong>Active</strong> — in the game. Passes, swaps, and moves seats normally.</li>
+          <li><strong>Naughty List (7)</strong> — out of the game. Keeps their gift. Can still be swapped with, but never passes gifts on 1, 2, or 10, and stays seated during Grinch's Chaos.</li>
+          <li><strong>Nice List (8)</strong> — protected. Keeps their gift if they choose. No one may swap with them, and they stay seated during Grinch's Chaos.</li>
+        </ul>
+      </div>
+
+      <div class="rules-note">
+        <strong>Game Over</strong>
+        <ul>
+          <li>The game ends the moment the last Death Box is marked.</li>
+          <li>Everyone keeps whatever gift they are holding at that moment.</li>
+          <li>Agree on the number of Death Boxes before you start (6 is typical, 3–4 for a short game).</li>
+        </ul>
+      </div>
     </div>
-    <div id="deathBoxes" class="death-boxes"></div>
-    <div class="death-controls">
-      <label>Death boxes: <input id="maxDeaths" type="number" min="1" max="12" value="6"></label>
-      <button id="resetBtn" class="ghost-btn">New Game</button>
-    </div>
-  </section>
+  </aside>
 
-  <section class="card">
-    <div class="row-head"><span>📜 History</span></div>
-    <ul id="history"></ul>
-  </section>
 </div>
+
+<!-- Mobile rules button + backdrop -->
+<button id="rulesFab" class="rules-fab" aria-label="Open rules">📋 Rules</button>
+<div id="rulesBackdrop" class="rules-backdrop"></div>
 
 <div id="overlay" class="overlay hidden">
   <div class="overlay-box">
@@ -401,6 +657,28 @@ const historyEl    = document.getElementById("history");
 const overlay      = document.getElementById("overlay");
 const resetBtn     = document.getElementById("resetBtn");
 const playAgainBtn = document.getElementById("playAgain");
+
+/* Rules drawer (mobile) */
+const rulesCol      = document.getElementById("rulesCol");
+const rulesFab      = document.getElementById("rulesFab");
+const rulesClose    = document.getElementById("rulesClose");
+const rulesBackdrop = document.getElementById("rulesBackdrop");
+
+function openRules() {
+  rulesCol.classList.add("open");
+  rulesBackdrop.classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function closeRules() {
+  rulesCol.classList.remove("open");
+  rulesBackdrop.classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+rulesFab.addEventListener("click", openRules);
+rulesClose.addEventListener("click", closeRules);
+rulesBackdrop.addEventListener("click", closeRules);
 
 /* ============================================================
    DEATH BOXES
@@ -527,6 +805,10 @@ maxDeathsIn.addEventListener("change", () => {
 });
 
 document.addEventListener("keydown", (e) => {
+  if (e.code === "Escape" && rulesCol.classList.contains("open")) {
+    closeRules();
+    return;
+  }
   if (e.code === "Space" && document.activeElement !== maxDeathsIn) {
     e.preventDefault();
     rollDie();
