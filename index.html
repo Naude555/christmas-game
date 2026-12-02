@@ -414,10 +414,14 @@
     backdrop-filter: blur(3px);
     z-index: 38;
     opacity: 0;
+    pointer-events: none;
     transition: opacity 0.28s ease;
   }
 
-  .rules-backdrop.show { opacity: 1; }
+  .rules-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
 
   /* ---------- Overlay ---------- */
   .overlay {
@@ -500,7 +504,10 @@
 
     .rules-fab { display: flex; }
 
-    .rules-backdrop { display: block; }
+    /* Backdrop only becomes a real blocking layer when .show is applied */
+    .rules-backdrop.show {
+      display: block;
+    }
   }
 </style>
 </head>
@@ -530,11 +537,11 @@
     <section class="card">
       <div class="row-head">
         <span>💀 Death Rolls</span>
-        <span id="deathCount">0 / 6</span>
+        <span id="deathCount">0 / 3</span>
       </div>
       <div id="deathBoxes" class="death-boxes"></div>
       <div class="death-controls">
-        <label>Death boxes: <input id="maxDeaths" type="number" min="1" max="12" value="6"></label>
+        <label>Death boxes: <input id="maxDeaths" type="number" min="1" max="12" value="3"></label>
         <button id="resetBtn" class="ghost-btn">New Game</button>
       </div>
     </section>
@@ -588,7 +595,7 @@
         <ul>
           <li>The game ends the moment the last Death Box is marked.</li>
           <li>Everyone keeps whatever gift they are holding at that moment.</li>
-          <li>Agree on the number of Death Boxes before you start (6 is typical, 3–4 for a short game).</li>
+          <li>Agree on the number of Death Boxes before you start (3 is the default, increase for a longer game).</li>
         </ul>
       </div>
     </div>
@@ -643,7 +650,7 @@ const ACTIONS = {
 /* ============================================================
    STATE + ELEMENTS
    ============================================================ */
-const state = { deaths: 0, maxDeaths: 6, gameOver: false, rolling: false };
+const state = { deaths: 0, maxDeaths: 3, gameOver: false, rolling: false };
 
 const dieEl        = document.getElementById("die");
 const rollBtn      = document.getElementById("rollBtn");
@@ -797,7 +804,7 @@ playAgainBtn.addEventListener("click", newGame);
 
 maxDeathsIn.addEventListener("change", () => {
   let v = parseInt(maxDeathsIn.value, 10);
-  if (isNaN(v)) v = 6;
+  if (isNaN(v)) v = 3;
   v = Math.max(1, Math.min(12, v));
   maxDeathsIn.value = v;
   state.maxDeaths = v;
@@ -818,7 +825,7 @@ document.addEventListener("keydown", (e) => {
 /* ============================================================
    BOOT
    ============================================================ */
-state.maxDeaths = parseInt(maxDeathsIn.value, 10) || 6;
+state.maxDeaths = parseInt(maxDeathsIn.value, 10) || 3;
 renderBoxes();
 </script>
 </body>
