@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎄 Christmas Gift Swap — Roll the Die</title>
+<style>
+  :root {
+    --red: #e53935;
+    --green: #2ea86a;
+    --gold: #f5c542;
+    --panel: rgba(255, 255, 255, 0.055);
+    --border: rgba(255, 255, 255, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 24px 16px 56px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #e9f5ec;
+    background:
+      radial-gradient(circle at 15% -10%, #14532d 0%, transparent 55%),
+      radial-gradient(circle at 90% 0%, #3b1010 0%, transparent 45%),
+      linear-gradient(180deg, #0b1220 0%, #070a10 100%);
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+  }
+
+  .wrap { width: 100%; max-width: 560px; }
+
+  header { text-align: center; margin-bottom: 18px; }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 6vw, 30px);
+    letter-spacing: 0.5px;
+  }
+
+  .sub {
+    margin: 0;
+    font-size: 14px;
+    color: #9fb8a8;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(6px);
+  }
+
+  /* ---------- Dice ---------- */
+  .dice-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .die {
+    width: 104px;
+    height: 104px;
+    border-radius: 22px;
+    display: grid;
+    place-items: center;
+    font-size: 46px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(160deg, #ef5350, #8e1f1f);
+    box-shadow:
+      inset 0 -6px 0 rgba(0, 0, 0, 0.25),
+      inset 0 6px 12px rgba(255, 255, 255, 0.18),
+      0 10px 30px rgba(229, 57, 53, 0.35);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    user-select: none;
+  }
+
+  .die.pop { animation: pop 0.35s ease; }
+
+  @keyframes pop {
+    0%   { transform: scale(0.82); }
+    60%  { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  .roll-btn {
+    width: 100%;
+    padding: 17px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    background: linear-gradient(90deg, #1b7f4b, #2ea86a);
+    box-shadow: 0 8px 22px rgba(46, 168, 106, 0.3);
+    transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s;
+  }
+
+  .roll-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(46, 168, 106, 0.42);
+  }
+
+  .roll-btn:active:not(:disabled) { transform: translateY(0) scale(0.99); }
+
+  .roll-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .hint {
+    margin: -6px 0 0;
+    font-size: 12.5px;
+    color: #8ea79a;
+    text-align: center;
+  }
+
+  /* ---------- Result ---------- */
+  .result-card {
+    border-left: 5px solid var(--border);
+    transition: border-color 0.25s ease;
+  }
+
+  .result-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    line-height: 1.25;
+  }
+
+  .result-text {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #c8dcd0;
+    margin: 0;
+    min-height: 22px;
+  }
+
+  .tone-good     { border-left-color: var(--green); }
+  .tone-neutral  { border-left-color: #6fa8dc; }
+  .tone-chaos    { border-left-color: var(--gold); }
+  .tone-death    { border-left-color: var(--red); }
+  .tone-safe     { border-left-color: #8bc34a; }
+
+  /* ---------- Death boxes ---------- */
+  .row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: 0.4px;
+  }
+
+  #deathCount { color: #ff8a80; font-variant-numeric: tabular-nums; }
+
+  .death-boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .dbox {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    border: 2px dashed rgba(255, 255, 255, 0.22);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    line-height: 1;
+    transition: all 0.2s ease;
+  }
+
+  .dbox.marked {
+    border-style: solid;
+    border-color: var(--red);
+    background: rgba(229, 57, 53, 0.22);
+    box-shadow: 0 0 14px rgba(229, 57, 53, 0.55);
+    animation: pop 0.35s ease;
+  }
+
+  .death-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    color: #a9c1b3;
+    flex-wrap: wrap;
+  }
+
+  .death-controls input {
+    width: 58px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .ghost-btn {
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: #d7e7dd;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .ghost-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+  /* ---------- History ---------- */
+  #history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 190px;
+    overflow-y: auto;
+  }
+
+  .h-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 13.5px;
+    border-left: 3px solid #6fa8dc;
+  }
+
+  .h-item.tone-good    { border-left-color: var(--green); }
+  .h-item.tone-chaos   { border-left-color: var(--gold); }
+  .h-item.tone-death   { border-left-color: var(--red); }
+  .h-item.tone-safe    { border-left-color: #8bc34a; }
+
+  .h-num {
+    font-weight: 800;
+    min-width: 22px;
+    text-align: center;
+    color: var(--gold);
+  }
+
+  /* ---------- Overlay ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(5px);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    z-index: 50;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .overlay.hidden { display: none; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .overlay-box {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    padding: 30px 24px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #1a1013, #0d0a0c);
+    border: 2px solid var(--red);
+    box-shadow: 0 0 45px rgba(229, 57, 53, 0.35);
+  }
+
+  .overlay-box .skull { font-size: 58px; line-height: 1; }
+
+  .overlay-box h2 {
+    margin: 12px 0 8px;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: #ff6b6b;
+  }
+
+  .overlay-box p {
+    color: #cbbfc2;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0 0 22px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>🎄 Christmas Gift Swap 🎁</h1>
+    <p class="sub">Roll the die. Do what it says. Try not to hit 12.</p>
+  </header>
+
+  <section class="card dice-card">
+    <div id="die" class="die">?</div>
+    <button id="rollBtn" class="roll-btn">ROLL THE DIE</button>
+    <p class="hint">1 in 12 chance of 💀 — how brave are you?</p>
+  </section>
+
+  <section id="resultCard" class="card result-card">
+    <div id="resultTitle" class="result-title">Ready to play?</div>
+    <p id="resultText" class="result-text">Press the button to roll.</p>
+  </section>
+
+  <section class="card">
+    <div class="row-head">
+      <span>💀 Death Rolls</span>
+      <span id="deathCount">0 / 6</span>
+    </div>
+    <div id="deathBoxes" class="death-boxes"></div>
+    <div class="death-controls">
+      <label>Death boxes: <input id="maxDeaths" type="number" min="1" max="12" value="6"></label>
+      <button id="resetBtn" class="ghost-btn">New Game</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row-head"><span>📜 History</span></div>
+    <ul id="history"></ul>
+  </section>
+</div>
+
+<div id="overlay" class="overlay hidden">
+  <div class="overlay-box">
+    <div class="skull">💀</div>
+    <h2>GAME OVER</h2>
+    <p>The final death box has been marked. Everyone keeps whatever gift they're holding right now!</p>
+    <button id="playAgain" class="roll-btn">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   RULES
+   ============================================================ */
+const ACTIONS = {
+  1:  { name: "Pass Left",      icon: "⬅️", tone: "neutral",
+        text: "Everyone passes their gift one person to the left." },
+  2:  { name: "Pass Right",     icon: "➡️", tone: "neutral",
+        text: "Everyone passes their gift one person to the right." },
+  3:  { name: "Free Steal",     icon: "🖐️", tone: "good",
+        text: "Swap your gift with any player of your choice." },
+  4:  { name: "Festive Twin",   icon: "🧑‍🎄", tone: "neutral",
+        text: "Swap with someone wearing red, green, or a holiday shirt." },
+  5:  { name: "North to South", icon: "🧭", tone: "neutral",
+        text: "Swap with the person sitting directly across from you." },
+  6:  { name: "Santa's Helper", icon: "🧝", tone: "good",
+        text: "Choose two other players to swap gifts with each other." },
+  7:  { name: "Naughty List",   icon: "😈", tone: "good",
+        text: "Take your current gift and keep it — it's yours! You are out of the game. People can still swap with you, but you no longer pass gifts left or right." },
+  8:  { name: "Nice List",      icon: "😇", tone: "good",
+        text: "If you like your current gift, keep it. No one can swap with you — the gift is yours if you so choose." },
+  9:  { name: "Safe & Sound",   icon: "🛡️", tone: "safe",
+        text: "You may open your gift to peek at what's inside — but it is not yours yet. Keep it wrapped and in play; it can still be swapped or passed this turn." },
+  10: { name: "Reindeer Games", icon: "🦌", tone: "neutral",
+        text: "Choose one player to open their gift and show everyone what's inside — but it is not theirs yet. The gift stays wrapped and in play; it can still be swapped or passed." },
+  11: { name: "Grinch's Chaos", icon: "🎭", tone: "chaos",
+        text: "Everyone stands up. Active players must move to a DIFFERENT seat — you cannot stay in your current seat. Naughty List and Nice List players stay seated and keep their gifts. Active players take the gift at their new seat, but may not take a gift from a Naughty or Nice List player's seat." },
+  12: { name: "DEATH ROLL",     icon: "💀", tone: "death",
+        text: "Mark 1 Death Box. No gift swap happens on this turn." }
+};
+
+/* ============================================================
+   STATE + ELEMENTS
+   ============================================================ */
+const state = { deaths: 0, maxDeaths: 6, gameOver: false, rolling: false };
+
+const dieEl        = document.getElementById("die");
+const rollBtn      = document.getElementById("rollBtn");
+const resultCard   = document.getElementById("resultCard");
+const resultTitle  = document.getElementById("resultTitle");
+const resultText   = document.getElementById("resultText");
+const deathBoxesEl = document.getElementById("deathBoxes");
+const deathCountEl = document.getElementById("deathCount");
+const maxDeathsIn  = document.getElementById("maxDeaths");
+const historyEl    = document.getElementById("history");
+const overlay      = document.getElementById("overlay");
+const resetBtn     = document.getElementById("resetBtn");
+const playAgainBtn = document.getElementById("playAgain");
+
+/* ============================================================
+   DEATH BOXES
+   ============================================================ */
+function renderBoxes() {
+  deathBoxesEl.innerHTML = "";
+  for (let i = 0; i < state.maxDeaths; i++) {
+    const box = document.createElement("div");
+    const marked = i < state.deaths;
+    box.className = "dbox" + (marked ? " marked" : "");
+    box.textContent = marked ? "💀" : "";
+    deathBoxesEl.appendChild(box);
+  }
+  deathCountEl.textContent = state.deaths + " / " + state.maxDeaths;
+}
+
+function markDeath() {
+  if (state.deaths >= state.maxDeaths) return;
+  state.deaths++;
+  renderBoxes();
+
+  if (state.deaths >= state.maxDeaths) {
+    state.gameOver = true;
+    setTimeout(showGameOver, 900);
+  }
+}
+
+function showGameOver() {
+  overlay.classList.remove("hidden");
+  rollBtn.disabled = true;
+}
+
+/* ============================================================
+   ROLLING
+   ============================================================ */
+function rollDie() {
+  if (state.gameOver || state.rolling) return;
+  state.rolling = true;
+  rollBtn.disabled = true;
+
+  const n = 1 + Math.floor(Math.random() * 12);
+
+  resultCard.className = "card result-card";
+  resultTitle.textContent = "Rolling…";
+  resultText.textContent = "";
+
+  let ticks = 0;
+  const spin = setInterval(() => {
+    dieEl.textContent = 1 + Math.floor(Math.random() * 12);
+    ticks++;
+    if (ticks > 9) {
+      clearInterval(spin);
+      dieEl.textContent = n;
+      dieEl.classList.remove("pop");
+      void dieEl.offsetWidth;          // restart the animation
+      dieEl.classList.add("pop");
+      resolveRoll(n);
+    }
+  }, 55);
+}
+
+function resolveRoll(n) {
+  const action = ACTIONS[n];
+
+  resultCard.className = "card result-card tone-" + action.tone;
+  resultTitle.textContent = action.icon + " " + action.name;
+  resultText.textContent = action.text;
+
+  addHistory(n, action);
+
+  if (n === 12) markDeath();
+
+  state.rolling = false;
+  rollBtn.disabled = state.gameOver;
+}
+
+/* ============================================================
+   HISTORY
+   ============================================================ */
+function addHistory(n, action) {
+  const li = document.createElement("li");
+  li.className = "h-item tone-" + action.tone;
+  li.innerHTML =
+    '<span class="h-num">' + n + "</span>" +
+    "<span>" + action.icon + " " + action.name + "</span>";
+  historyEl.prepend(li);
+  while (historyEl.children.length > 12) historyEl.lastChild.remove();
+}
+
+/* ============================================================
+   NEW GAME / RESET
+   ============================================================ */
+function newGame() {
+  state.deaths = 0;
+  state.gameOver = false;
+  state.rolling = false;
+
+  overlay.classList.add("hidden");
+  rollBtn.disabled = false;
+  dieEl.textContent = "?";
+  dieEl.classList.remove("pop");
+  resultCard.className = "card result-card";
+  resultTitle.textContent = "Ready to play?";
+  resultText.textContent = "Press the button to roll.";
+  historyEl.innerHTML = "";
+
+  renderBoxes();
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+rollBtn.addEventListener("click", rollDie);
+resetBtn.addEventListener("click", newGame);
+playAgainBtn.addEventListener("click", newGame);
+
+maxDeathsIn.addEventListener("change", () => {
+  let v = parseInt(maxDeathsIn.value, 10);
+  if (isNaN(v)) v = 6;
+  v = Math.max(1, Math.min(12, v));
+  maxDeathsIn.value = v;
+  state.maxDeaths = v;
+  newGame();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && document.activeElement !== maxDeathsIn) {
+    e.preventDefault();
+    rollDie();
+  }
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+state.maxDeaths = parseInt(maxDeathsIn.value, 10) || 6;
+renderBoxes();
+</script>
+</body>
+</html>
